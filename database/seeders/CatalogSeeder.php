@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Category;
 use App\Models\Extra;
 use App\Models\Location;
 use App\Models\Vehicle;
@@ -19,6 +20,10 @@ class CatalogSeeder extends Seeder
             ['slug' => 'flagship'],
             ['name' => 'Kuwait City Flagship'],
         );
+
+        foreach (['Economy', 'Sedan', 'SUV', 'Luxury', 'Sports', 'Pickup', 'Van'] as $category) {
+            Category::query()->updateOrCreate(['name' => $category]);
+        }
 
         $extras = [
             ['code' => 'cdw', 'name' => 'CDW', 'daily_price' => '4.000', 'requires_airport' => false],

@@ -1,6 +1,6 @@
-import { Link, usePage } from '@inertiajs/react';
-import { useState } from 'react';
-import { home } from '@/routes';
+import { Link, useForm, usePage } from '@inertiajs/react';
+import { useState, type FormEvent } from 'react';
+import { useAcknowledgement } from '@/hooks/use-acknowledgement';
 
 const destinations = [
     { label: 'Home', href: '/' },
@@ -13,20 +13,20 @@ const destinations = [
 ] as const;
 
 const services = [
-    { label: 'Daily rental', href: '/cars' },
-    { label: 'Monthly rental', href: '/monthly-rental' },
-    { label: 'Corporate & fleet', href: '/corporate' },
-    { label: 'Airport pickup', href: '/airport-pickup' },
+    { label: 'Luxury & Exotic Car Rental', href: '/cars' },
+    { label: 'Commercial & Oil Sector Fleet', href: '/corporate' },
+    { label: 'Kuwait Airport VIP Meet & Greet', href: '/airport-pickup' },
+    { label: 'VIP Event & Wedding Vehicles', href: '/corporate' },
 ] as const;
 
 const usefulLinks = [
-    { label: 'Home', href: '/' },
-    { label: 'Cars', href: '/cars' },
-    { label: 'About', href: '/about' },
-    { label: 'Contact', href: '/contact' },
+    { label: 'Latest News', href: '/about' },
+    { label: 'Careers', href: '/contact' },
+    { label: 'General Inquiries', href: '/contact' },
+    { label: 'Case Studies', href: '/corporate' },
 ] as const;
 
-function currentPath(url: string): string {
+function pathOf(url: string): string {
     return url.split('?')[0] ?? '/';
 }
 
@@ -35,138 +35,118 @@ export default function PublicLayout({
 }: {
     children: React.ReactNode;
 }) {
-    const { url } = usePage();
-    const path = currentPath(url);
+    const path = pathOf(usePage().url);
     const [open, setOpen] = useState(false);
+    const newsletter = useForm({ email: '' });
+    const subscribed = useAcknowledgement('newsletter');
+
+    function subscribe(event: FormEvent) {
+        event.preventDefault();
+        newsletter.post('/newsletter', { preserveScroll: true, onSuccess: () => newsletter.reset() });
+    }
 
     return (
-        <div className="flex min-h-svh flex-col bg-[#f6f3ee] text-[#14181f]">
-            <header className="sticky top-0 z-40 border-b border-[#e4ddd2] bg-[#f6f3ee]/95 backdrop-blur-sm">
-                <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
-                    <Link
-                        href={home()}
-                        className="flex items-center gap-2.5"
-                        aria-label="AIT Car Rental Co"
-                    >
-                        <span className="grid size-9 place-items-center rounded-sm bg-[#142033] text-[11px] font-semibold tracking-[0.14em] text-[#f3e6c8]">
-                            AIT
-                        </span>
-                        <span className="leading-tight">
-                            <span className="block text-[11px] font-semibold tracking-[0.12em] sm:text-[13px] sm:tracking-[0.16em]">
-                                AIT CAR RENTAL CO
-                            </span>
-                        </span>
+        <div className="flex min-h-svh flex-col bg-white text-[#1f2021] [font-family:'Plus_Jakarta_Sans',sans-serif]">
+            <header className="sticky top-0 z-50 bg-white">
+                <div className="mx-auto flex h-[73px] max-w-[1440px] items-center px-4 lg:px-[88px]">
+                    <Link href="/" aria-label="AIT Car Rental Co" className="shrink-0">
+                        <img src="/images/figma/logo.svg" alt="" width={73} height={53} />
                     </Link>
-
-                    <nav
-                        className="ml-auto hidden items-center gap-5 lg:flex"
-                        aria-label="Primary"
-                    >
+                    <nav className="ml-[106px] hidden items-center gap-5 xl:flex" aria-label="Primary">
                         {destinations.map((item) => (
                             <Link
                                 key={item.href}
                                 href={item.href}
-                                className={
-                                    path === item.href
-                                        ? 'text-sm text-[#142033]'
-                                        : 'text-sm text-[#5c6570] hover:text-[#142033]'
-                                }
-                                aria-current={
-                                    path === item.href ? 'page' : undefined
-                                }
+                                aria-current={path === item.href ? 'page' : undefined}
+                                className={`text-[16px] whitespace-nowrap ${path === item.href ? 'text-[#22448a]' : 'text-[#393b3a]'}`}
                             >
                                 {item.label}
                             </Link>
                         ))}
                     </nav>
-
-                    <div className="ml-auto flex items-center gap-3 lg:ml-4">
+                    <div className="ml-auto flex items-center gap-3">
                         <span
-                            className="hidden text-sm text-[#5c6570] sm:inline"
+                            className="hidden h-6 items-center gap-1 rounded-[4px] border-[0.75px] border-[#393b3a] px-1.5 text-[12px] text-[#393b3a] sm:inline-flex"
                             data-test="locale-label"
                         >
+                            <img src="/images/figma/icon-language.svg" alt="" width={16} height={16} />
                             Eng
                         </span>
-                        <a
-                            href="tel:+96522008899"
-                            className="hidden text-right leading-tight lg:block"
-                        >
-                            <span className="block text-[11px] tracking-wide text-[#5c6570] uppercase">
-                                Kuwait 24/7
+                        <a href="tel:+96522008899" className="hidden items-center gap-2 lg:flex">
+                            <span className="grid size-[25px] place-items-center rounded-full border-[0.75px] border-[#393b3a]">
+                                <img src="/images/figma/icon-call.svg" alt="" width={12} height={12} />
                             </span>
-                            <span className="text-sm font-medium">
-                                +965 2200 8899
+                            <span className="text-[14px] leading-tight text-[#393b3a]">
+                                <span className="block text-[#b9b9b9]">KUWAIT 24/7</span>
+                                <span className="font-semibold">+965 2200 8899</span>
                             </span>
                         </a>
                         <Link
                             href="/reserve"
-                            className="inline-flex h-9 items-center rounded-sm bg-[#142033] px-3.5 text-sm font-medium text-[#f6f3ee] hover:bg-[#24344d]"
+                            className="inline-flex h-10 w-[146px] items-center justify-center rounded-[4px] bg-[#22448a] text-[16px] text-white [font-family:Poppins,sans-serif]"
                         >
                             Book Now
                         </Link>
                         <button
                             type="button"
-                            className="inline-flex h-9 items-center px-1 text-sm lg:hidden"
+                            className="text-sm xl:hidden"
                             aria-expanded={open}
-                            aria-controls="public-menu"
                             onClick={() => setOpen((value) => !value)}
                         >
                             {open ? 'Close' : 'Menu'}
                         </button>
                     </div>
                 </div>
-
                 {open && (
-                    <nav
-                        id="public-menu"
-                        className="border-t border-[#e4ddd2] px-4 py-3 lg:hidden"
-                        aria-label="Primary"
-                    >
-                        <ul className="grid gap-1">
-                            {destinations.map((item) => (
-                                <li key={item.href}>
-                                    <Link
-                                        href={item.href}
-                                        className="block py-2 text-sm"
-                                        onClick={() => setOpen(false)}
-                                    >
-                                        {item.label}
-                                    </Link>
-                                </li>
-                            ))}
-                            <li className="flex items-center justify-between py-2 text-sm">
-                                <span data-test="locale-label">Eng</span>
-                                <a href="tel:+96522008899">+965 2200 8899</a>
-                            </li>
-                        </ul>
+                    <nav className="border-t border-slate-100 px-4 py-3 xl:hidden" aria-label="Primary">
+                        {destinations.map((item) => (
+                            <Link key={item.href} href={item.href} className="block py-2 text-sm" onClick={() => setOpen(false)}>
+                                {item.label}
+                            </Link>
+                        ))}
+                        <div className="flex items-center justify-between py-2 text-sm">
+                            <span data-test="locale-label">Eng</span>
+                            <a href="tel:+96522008899">+965 2200 8899</a>
+                        </div>
                     </nav>
                 )}
             </header>
 
             <main className="flex-1">{children}</main>
 
-            <footer className="bg-[#101820] text-[#d9d3c8]">
-                <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-4">
+            <footer className="bg-[#0f131a] text-white">
+                <div className="mx-auto grid max-w-[1440px] gap-10 px-6 py-14 lg:grid-cols-[353px_1fr_180px_300px] lg:px-20">
                     <div>
-                        <p className="text-sm font-semibold tracking-[0.16em] text-[#f3e6c8]">
-                            AIT CAR RENTAL CO
+                        <img src="/images/figma/logo-light.svg" alt="AIT Car Rental Co" width={83} height={61} />
+                        <p className="mt-5 text-[16px] leading-[30px]">
+                            Kuwait's premier luxury car rental company offering world-class supercars, executive sedans, and luxury SUVs. Instant KWI airport delivery, transparent KWD rates, and 24/7 dedicated VIP concierge.
                         </p>
-                        <p className="mt-3 max-w-xs text-sm leading-6 text-[#b7b1a6]">
-                            Daily, monthly, and airport cars from Kuwait
-                            International Airport and Kuwait City.
-                        </p>
+                        <ul className="mt-6 flex items-center gap-6">
+                            <li>
+                                <span aria-label="Facebook">
+                                    <svg width="10" height="16" viewBox="0 0 10 16" fill="white" aria-hidden="true"><path d="M6.4 16V8.7h2.4l.4-2.8H6.4V4.1c0-.8.2-1.4 1.4-1.4H9.3V.1C9 .1 8 .0 6.9 0 4.5 0 2.9 1.5 2.9 4v1.9H.5v2.8h2.4V16h3.5Z" /></svg>
+                                </span>
+                            </li>
+                            <li>
+                                <span aria-label="Instagram">
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="4" stroke="white" strokeWidth="1.4" /><circle cx="8" cy="8" r="3.2" stroke="white" strokeWidth="1.4" /><circle cx="12" cy="4" r="0.8" fill="white" /></svg>
+                                </span>
+                            </li>
+                            <li><img src="/images/figma/icon-x.svg" alt="" width={16} height={16} /></li>
+                            <li>
+                                <span aria-label="LinkedIn">
+                                    <svg width="15" height="16" viewBox="0 0 15 16" fill="white" aria-hidden="true"><path d="M3.3 16H.2V5.3h3.1V16ZM1.8 3.8C.8 3.8 0 3 0 1.9 0 .8.8 0 1.8 0s1.7.8 1.7 1.9c0 1.1-.8 1.9-1.7 1.9ZM15 16h-3.1v-5.2c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7V16H5.1V5.3h3v1.5h.1c.4-.8 1.4-1.6 3-1.6 3.2 0 3.8 2.1 3.8 4.8V16Z" /></svg>
+                                </span>
+                            </li>
+                        </ul>
                     </div>
                     <div>
-                        <p className="text-xs tracking-[0.16em] text-[#f3e6c8] uppercase">
-                            Services
-                        </p>
-                        <ul className="mt-3 grid gap-2 text-sm">
+                        <p className="text-[22px] leading-[30px] font-bold">Services</p>
+                        <ul className="mt-6 grid gap-2.5 text-[16px] leading-[30px]">
                             {services.map((item) => (
-                                <li key={item.href + item.label}>
-                                    <Link
-                                        href={item.href}
-                                        className="text-[#d9d3c8] hover:text-white"
-                                    >
+                                <li key={item.label}>
+                                    <Link href={item.href} className="inline-flex items-center gap-4">
+                                        <span className="text-[#22448a]">✓</span>
                                         {item.label}
                                     </Link>
                                 </li>
@@ -174,16 +154,12 @@ export default function PublicLayout({
                         </ul>
                     </div>
                     <div>
-                        <p className="text-xs tracking-[0.16em] text-[#f3e6c8] uppercase">
-                            Useful links
-                        </p>
-                        <ul className="mt-3 grid gap-2 text-sm">
+                        <p className="text-[22px] leading-[30px] font-bold">Useful Link</p>
+                        <ul className="mt-6 grid gap-2.5 text-[16px] leading-[30px]">
                             {usefulLinks.map((item) => (
                                 <li key={item.label}>
-                                    <Link
-                                        href={item.href}
-                                        className="text-[#d9d3c8] hover:text-white"
-                                    >
+                                    <Link href={item.href} className="inline-flex items-center gap-4">
+                                        <span className="text-[#22448a]">›</span>
                                         {item.label}
                                     </Link>
                                 </li>
@@ -191,30 +167,37 @@ export default function PublicLayout({
                         </ul>
                     </div>
                     <div>
-                        <p className="text-xs tracking-[0.16em] text-[#f3e6c8] uppercase">
-                            Newsletter
+                        <p className="text-[22px] leading-[30px] font-bold">Subscribe Our Newsletter</p>
+                        <p className="mt-6 text-[16px] leading-[30px]">
+                            Corporate business typically refers to large-scale mansola it.
                         </p>
-                        <p className="mt-3 text-sm leading-6 text-[#b7b1a6]">
-                            Fleet notes and airport hours, kept for the desk.
-                        </p>
-                        <p className="mt-6 text-xs tracking-[0.16em] text-[#f3e6c8] uppercase">
-                            Social
-                        </p>
-                        <ul className="mt-3 flex gap-3 text-sm text-[#d9d3c8]">
-                            {['Facebook', 'Instagram', 'X', 'WhatsApp'].map(
-                                (name) => (
-                                    <li key={name}>
-                                        <span>{name}</span>
-                                    </li>
-                                ),
-                            )}
-                        </ul>
+                        <form
+                            className="mt-5 flex h-[58px] items-center rounded-full border border-white/20 bg-[#111214]"
+                            onSubmit={subscribe}
+                        >
+                            <label className="sr-only" htmlFor="newsletter-email">Email</label>
+                            <input
+                                id="newsletter-email"
+                                type="email"
+                                placeholder={subscribed ?? 'Enter Email'}
+                                value={newsletter.data.email}
+                                onChange={(event) => newsletter.setData('email', event.target.value)}
+                                className="w-full bg-transparent px-6 text-[16px] text-white outline-none placeholder:text-white"
+                            />
+                            <button type="submit" aria-label="Subscribe" className="grid size-[58px] shrink-0 place-items-center rounded-full bg-[#22448a]">
+                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                                    <path d="M1.5 8.2 14 2.2 9.2 14.2 7.4 8.9 1.5 8.2Z" stroke="white" strokeWidth="1.2" strokeLinejoin="round" />
+                                </svg>
+                            </button>
+                        </form>
+                        {subscribed && <p className="mt-3 text-[16px]">{subscribed}</p>}
                     </div>
                 </div>
-                <div className="border-t border-white/10">
-                    <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-4 text-xs text-[#b7b1a6] sm:flex-row sm:justify-between sm:px-6">
-                        <p>© 2026 AI Rental</p>
-                        <p>Powered by Acusync Technologies</p>
+                <div className="mx-auto max-w-[1440px] px-6 lg:px-20">
+                    <div className="h-px bg-white/30" />
+                    <div className="flex flex-col gap-2 py-4 text-[16px] leading-[30px] text-white/80 sm:flex-row sm:justify-between">
+                        <p>© 2026 AI Rental. All Rights Reserved.</p>
+                        <p>Powered byAcusync Technologies</p>
                     </div>
                 </div>
             </footer>

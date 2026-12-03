@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Models\Vehicle;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -33,7 +34,7 @@ class CarsController extends Controller
                 'transmission' => $transmission,
                 'seats' => $seats,
             ],
-            'categories' => ['Economy', 'Sedan', 'SUV', 'Luxury', 'Sports', 'Pickup', 'Van'],
+            'categories' => Category::query()->orderBy('name')->pluck('name')->all(),
             'transmissions' => ['Automatic', 'Manual'],
             'seatOptions' => [4, 5, 7, 8, 9],
         ]);

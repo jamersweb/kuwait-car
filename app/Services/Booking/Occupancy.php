@@ -46,4 +46,27 @@ class Occupancy
 
         return $peak;
     }
+
+    /**
+     * Lowest quantity that still covers confirmed bookings from today onward.
+     */
+    public function futureFloor(Vehicle $vehicle): int
+    {
+        $today = now('Asia/Kuwait')->toDateString();
+        $peak = 0;
+
+        $reservations = Reservation::query()
+            ->where('vehicle_id', $vehicle->id)
+            ->where('status', 'confirmed')
+            ->whereDate('hold_until', '>', $today)
+            ->get();
+
+        foreach ($reservations as $reservation) {
+            $pickup = substr((string) $reservation->getRawOriginal('pickup_on'), 0, 10);
+            $date = $pickup > $today ? $pickup : $today;
+            $peak = max($peak, $this->confirmedOn($vehicle, $date));
+        }
+
+        return $peak;
+    }
 }

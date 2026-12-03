@@ -3,12 +3,13 @@
 namespace App\Http\Controllers\Public;
 
 use App\Models\Vehicle;
+use Illuminate\Support\Facades\Storage;
 use UnexpectedValueException;
 
 class VehiclePayload
 {
     /**
-     * @return array{id: int, name: string, category: string, transmission: string, seats: int, fuel: string, subtitle: string, daily_rate: string, monthly_rate: string|null}
+     * @return array{id: int, name: string, category: string, transmission: string, seats: int, fuel: string, subtitle: string, daily_rate: string, monthly_rate: string|null, photo: string|null}
      */
     public static function from(Vehicle $vehicle): array
     {
@@ -22,7 +23,17 @@ class VehiclePayload
             'subtitle' => $vehicle->subtitle,
             'daily_rate' => self::rate($vehicle->getRawOriginal('daily_rate')),
             'monthly_rate' => self::rate($vehicle->getRawOriginal('monthly_rate'), true),
+            'photo' => self::photo($vehicle->photo_path),
         ];
+    }
+
+    private static function photo(mixed $path): ?string
+    {
+        if (! is_string($path) || $path === '') {
+            return null;
+        }
+
+        return Storage::disk('public')->url($path);
     }
 
     private static function rate(mixed $value, bool $nullable = false): ?string

@@ -42,6 +42,24 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'acknowledgement' => $this->acknowledgement($request),
+        ];
+    }
+
+    /**
+     * @return array{form: string, message: string}|null
+     */
+    private function acknowledgement(Request $request): ?array
+    {
+        $stored = $request->session()->get('acknowledgement');
+
+        if (! is_array($stored) || ! is_string($stored['form'] ?? null) || ! is_string($stored['message'] ?? null)) {
+            return null;
+        }
+
+        return [
+            'form' => $stored['form'],
+            'message' => $stored['message'],
         ];
     }
 }

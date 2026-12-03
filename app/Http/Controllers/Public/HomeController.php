@@ -14,7 +14,7 @@ class HomeController extends Controller
         $vehicles = Vehicle::query()
             ->listed()
             ->orderBy('name')
-            ->limit(6)
+            ->limit(8)
             ->get()
             ->map(fn (Vehicle $vehicle) => VehiclePayload::from($vehicle))
             ->values();

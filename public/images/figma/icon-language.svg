@@ -1,0 +1,8 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Icon/language">
+<path id="Oval" d="M8 14.6667C11.6819 14.6667 14.6667 11.6819 14.6667 8C14.6667 4.3181 11.6819 1.33333 8 1.33333C4.3181 1.33333 1.33333 4.3181 1.33333 8C1.33333 11.6819 4.3181 14.6667 8 14.6667Z" stroke="#22448A"/>
+<path id="Oval_2" d="M8 14C8 14 10.6667 11.8182 10.6667 8C10.6667 4.18182 8 2 8 2C8 2 5.33333 4.18182 5.33333 8C5.33333 11.8182 8 14 8 14Z" stroke="#22448A"/>
+<path id="Line" d="M1.66667 6H14.3333" stroke-linecap="round" stroke="#22448A"/>
+<path id="Line_2" d="M1.66667 10H14.3333" stroke-linecap="round" stroke="#22448A"/>
+</g>
+</svg>

@@ -141,3 +141,29 @@
         @apply bg-background text-foreground;
     }
 }
+
+@keyframes desk-rise {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.desk-rise {
+    animation: desk-rise 0.45s ease both;
+}
+
+.staff-desk [data-slot='sidebar-inset'] {
+    background: #f6f7f9;
+    color: #12141a;
+}
+
+.staff-desk [data-slot='sidebar-inset'] > header {
+    border-color: rgba(16, 20, 28, 0.08);
+    color: #12141a;
+}
