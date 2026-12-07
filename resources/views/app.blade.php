@@ -28,6 +28,13 @@
             html.dark {
                 background-color: oklch(0.145 0 0);
             }
+
+            select,
+            select option {
+                color-scheme: light !important;
+                background-color: #fff;
+                color: #1f2021;
+            }
         </style>
 
         <link rel="icon" href="/favicon.ico" sizes="any">

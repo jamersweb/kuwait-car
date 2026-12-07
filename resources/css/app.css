@@ -167,3 +167,10 @@
     border-color: rgba(16, 20, 28, 0.08);
     color: #12141a;
 }
+
+select,
+select option {
+    color-scheme: light !important;
+    background-color: #fff;
+    color: #1f2021;
+}
